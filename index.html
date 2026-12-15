@@ -18,7 +18,8 @@
   header{padding:18px 20px 0;max-width:980px;margin:0 auto}
   h1{font-size:1.35rem;margin:0 0 4px}
   .sub{color:var(--muted);font-size:.9rem;margin:0 0 14px}
-  nav{display:flex;gap:4px;border-bottom:1px solid var(--line)}
+  nav{display:flex;gap:4px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+  nav::-webkit-scrollbar{display:none}
   nav button{flex:0 0 auto;background:none;border:0;padding:10px 14px;font:inherit;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
   nav button.on{color:var(--ink);border-bottom-color:var(--accent);font-weight:600}
   main{max-width:980px;margin:0 auto;padding:20px}
@@ -63,6 +64,7 @@
   .tools{display:flex;gap:8px;flex-wrap:wrap;align-items:end}
   .tools > div{flex:1 1 200px}
   code{background:var(--cell);padding:1px 5px;border-radius:4px}
+  @media (max-width:480px){ nav{display:grid;grid-template-columns:repeat(4,1fr);gap:0} nav button{padding:10px 2px;font-size:.86rem;text-align:center} header{padding-top:14px} .sub{font-size:.82rem} main{padding:16px 14px} }
 </style>
 </head>
 <body>
@@ -73,7 +75,7 @@
     <button data-tab="enc" class="on">Codificar</button>
     <button data-tab="dec">Decodificar</button>
     <button data-tab="words">Palavras</button>
-    <button data-tab="how">Como funciona</button>
+    <button data-tab="how">Ajuda</button>
   </nav>
 </header>
 <main>
@@ -244,9 +246,10 @@ function lowerBound(key) { let lo = 0, hi = N; while (lo < hi) { const m = (lo +
 // palavras que começam com q, as mais comuns primeiro
 function prefixMatches(q, limit) {
   const key = norm(q); if (!key) return [];
+  const typed = q.trim().toLowerCase().normalize("NFC");
   const out = [];
   for (let j = lowerBound(key); j < N && KEYS[ALPHA[j]].startsWith(key); j++) out.push(ALPHA[j]);
-  return out.sort((a, b) => (KEYS[a] === key ? -1 : 0) - (KEYS[b] === key ? -1 : 0) || a - b).slice(0, limit);
+  return out.sort((a, b) => (WORDS[b] === typed) - (WORDS[a] === typed) || a - b).slice(0, limit);
 }
 function findExact(q) {
   const t = q.trim().toLowerCase().normalize("NFC"), key = norm(t);
